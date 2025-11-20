@@ -1,0 +1,62 @@
+{% extends 'base/principal.html' %}
+
+{% block content %}
+
+<div class="barra-superior">
+    <div>
+        <h1>Hola {{ request.user|title }}</h1>
+        <h3 style="margin:0">
+            Tienes <i>{{ count }}</i> tarea{{ count|pluralize }} incompleta{{ count|pluralize }}
+        </h3>
+    </div>
+
+    {% if request.user.is_authenticated %}
+        <form method="POST" action="{% url 'logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit"
+                    style="background:none; border:none; color:white; cursor:pointer;">
+                Salir
+            </button>
+        </form>
+    {% else %}
+        <a href="{% url 'login' %}">Ingresar</a>
+    {% endif %}
+</div>
+
+<div id="envoltorio-agregar-buscar">
+    <form method="GET" style="margin-top: 20px; display: flex;">
+        <input type="text" name="area-buscar" value="{{ valor_buscado }}">
+        <input class="boton" type="submit" value="buscar">
+    </form>
+    <a id="enlace-agregar" href="{% url 'crear-tarea' %}">&#x1F7A5;</a>
+</div>
+
+<div class="envoltorio-items-tarea">
+    {% for tarea in tareas %}
+        <div class="envoltorio-tarea">
+            {% if tarea.completo %}
+                <div class="titulo-tarea">
+                    <form method="POST" action="{% url 'cambiar-estado' tarea.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="icono-tarea-completa"></button>
+                    </form>
+                    <i><s><a href="{% url 'editar-tarea' tarea.id %}">{{ tarea }}</a></s></i>
+                </div>
+                <a class="enlace-eliminar" href="{% url 'eliminar-tarea' tarea.id %}">&#x2A2F;</a>
+            {% else %}
+                <div class="titulo-tarea">
+                    <form method="POST" action="{% url 'cambiar-estado' tarea.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="icono-tarea-incompleta"></button>
+                    </form>
+                    <a href="{% url 'editar-tarea' tarea.id %}">{{ tarea }}</a>
+                </div>
+                <a class="enlace-eliminar" href="{% url 'eliminar-tarea' tarea.id %}">&#x2A2F;</a>
+            {% endif %}
+        </div>
+    {% empty %}
+        <h3>No hay elementos en esta lista</h3>
+    {% endfor %}
+</div>
+
+{% endblock content %}
